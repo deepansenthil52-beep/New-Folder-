@@ -1,0 +1,46 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Projects{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading);">All Projects</h2>
+        {% if user.is_admin %}
+        <a href="{% url 'project_add' %}" class="btn-premium">+ New Project</a>
+        {% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+        {% for project in projects %}
+        <div class="glass premium-card" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                <div>
+                    <h3 style="font-family: var(--font-heading); margin-bottom: 0.3rem;">{{ project.name }}</h3>
+                    {% if user.is_admin %}
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">{{ project.client.name }}</p>
+                    {% endif %}
+                </div>
+                <span class="badge {% if project.status == 'active' %}badge-active{% elif project.status == 'completed' %}badge-completed{% else %}badge-warning{% endif %}">
+                    {{ project.status|upper }}
+                </span>
+            </div>
+            <div style="border-top: 1px solid var(--glass-border); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Budget</div>
+                    <div style="font-size: 1.4rem; font-weight: 800; color: var(--secondary);">₹{{ project.budget }}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Start Date</div>
+                    <div style="font-weight: 600;">{{ project.start_date|date:"M d, Y" }}</div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="glass" style="padding: 3rem; text-align: center; grid-column: 1 / -1; color: var(--text-secondary);">
+            No projects yet. {% if user.is_admin %}<a href="{% url 'project_add' %}" style="color: var(--primary);">Create your first project.</a>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

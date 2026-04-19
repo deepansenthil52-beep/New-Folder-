@@ -1,0 +1,45 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Clients{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading);">Client Directory</h2>
+        <a href="{% url 'client_add' %}" class="btn-premium">+ Add Client</a>
+    </div>
+
+    <div class="glass" style="padding: 1.5rem;">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Projects</th>
+                        <th>Since</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ client.name }}</td>
+                        <td style="color: var(--text-secondary);">{{ client.email }}</td>
+                        <td>{{ client.phone }}</td>
+                        <td>
+                            <span style="background: rgba(124, 58, 237, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
+                                {{ client.projects.count }} project(s)
+                            </span>
+                        </td>
+                        <td style="color: var(--text-secondary);">{{ client.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-secondary);">No clients found. Add your first client!</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

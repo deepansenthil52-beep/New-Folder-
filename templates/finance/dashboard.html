@@ -1,0 +1,185 @@
+{% extends 'finance/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="animate-fade">
+    <!-- Metrics Section -->
+    <div class="metrics-grid">
+        <div class="metric-card glass premium-card">
+            <span class="metric-label">Total Income</span>
+            <div class="metric-value" style="color: var(--secondary);">₹{{ total_income|floatformat:2 }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">All time</div>
+        </div>
+
+        <div class="metric-card glass premium-card">
+            <span class="metric-label">Total Expenses</span>
+            <div class="metric-value" style="color: var(--danger);">₹{{ total_expense|floatformat:2 }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">All time</div>
+        </div>
+
+        <div class="metric-card glass premium-card">
+            <span class="metric-label">Today's Expenses</span>
+            <div class="metric-value" style="color: var(--accent);">₹{{ today_expense|floatformat:2 }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">Logged today</div>
+        </div>
+
+        <div class="metric-card glass premium-card">
+            <span class="metric-label">Profit / Loss</span>
+            <div class="metric-value {% if profit_loss >= 0 %}status-positive{% else %}status-negative{% endif %}">
+                ₹{{ profit_loss|floatformat:2 }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">Net Balance</div>
+        </div>
+
+        {% if user.is_admin %}
+        <div class="metric-card glass premium-card">
+            <span class="metric-label">Active Projects</span>
+            <div class="metric-value" style="color: var(--primary);">{{ projects_count }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">Running now</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Charts Section -->
+    <div class="glass" style="padding: 2rem; margin-bottom: 2.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3>Day-by-Day Expenses <span style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 400;">(Last 30 Days)</span></h3>
+            <a href="{% url 'expense_add' %}" class="btn-premium" style="font-size: 0.85rem; padding: 0.5rem 1rem;">+ Log Today</a>
+        </div>
+        <div style="height: 320px;">
+            <canvas id="financeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+        <div class="glass" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3>Recent Expenses</h3>
+                <a href="{% url 'expense_list' %}" style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">View All</a>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in recent_expenses %}
+                        <tr>
+                            <td>{{ expense.title }}</td>
+                            <td><span style="background: rgba(255,255,255,0.05); padding: 4px 8px; border-radius: 6px;">{{ expense.category.name }}</span></td>
+                            <td style="color: var(--text-secondary);">{{ expense.date|date:"M d, Y" }}</td>
+                            <td style="color: var(--danger); font-weight: 600;">-₹{{ expense.amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="text-align: center;">No expenses recorded</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if user.is_admin %}
+        <div class="glass" style="padding: 1.5rem;">
+            <h3>Active Projects</h3>
+            <div style="margin-top: 1.5rem;">
+                {% for project in recent_projects %}
+                <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 600;">{{ project.name }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">{{ project.client.name }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="color: var(--secondary); font-weight: 600;">₹{{ project.budget }}</div>
+                        <div style="font-size: 0.7rem; background: rgba(16, 185, 129, 0.1); color: var(--secondary); padding: 2px 6px; border-radius: 4px; display: inline-block;">{{ project.status|upper }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-secondary);">No active projects</p>
+                {% endfor %}
+            </div>
+            <a href="{% url 'project_add' %}" class="btn-premium" style="display: block; text-align: center; text-decoration: none; margin-top: 1rem;">
+                + New Project
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chartData = JSON.parse('{{ chart_data|escapejs }}');
+    const ctx = document.getElementById('financeChart').getContext('2d');
+
+    new Chart(ctx, {
+        data: {
+            labels: chartData.labels,
+            datasets: [
+                {
+                    type: 'bar',
+                    label: 'Daily Expenses',
+                    data: chartData.expenses,
+                    backgroundColor: 'rgba(239, 68, 68, 0.65)',
+                    borderColor: '#EF4444',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    order: 2
+                },
+                {
+                    type: 'line',
+                    label: 'Daily Income',
+                    data: chartData.income,
+                    borderColor: '#10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#10B981',
+                    order: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    labels: { color: '#94A3B8', padding: 20, usePointStyle: true }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            return ' ' + ctx.dataset.label + ': ₹' + ctx.parsed.y.toFixed(2);
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                    ticks: {
+                        color: '#94A3B8',
+                        callback: function(val) { return '₹' + val; }
+                    }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#94A3B8',
+                        maxTicksLimit: 10,   /* show ~10 labels so it stays readable */
+                        maxRotation: 45
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

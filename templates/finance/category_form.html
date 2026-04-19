@@ -1,0 +1,45 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Add Category{% endblock %}
+
+{% block content %}
+<div class="animate-fade" style="max-width: 700px; margin: 0 auto;">
+    <div class="glass" style="padding: 2.5rem; border-radius: 20px;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+            <div style="background: linear-gradient(135deg, var(--primary), #9333EA); padding: 12px; border-radius: 12px;">
+                <i data-lucide="tag" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+                <h2 style="font-family: var(--font-heading);">Add Expense Category</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Define a new type of expenditure</p>
+            </div>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" name="name" class="form-control" required placeholder="e.g. Marketing, Utilities">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Explain what this category covers..."></textarea>
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 1rem; margin-top: 1rem; margin-bottom: 1rem; color: var(--danger);">
+                {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+            </div>
+            {% endif %}
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn-premium" style="flex: 1; padding: 1rem;">Save Category</button>
+                <a href="{% url 'category_list' %}" style="flex: 1; text-align: center; padding: 1rem; border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-secondary); text-decoration: none;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

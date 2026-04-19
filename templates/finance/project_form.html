@@ -1,0 +1,76 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Create Project{% endblock %}
+
+{% block content %}
+<div class="animate-fade" style="max-width: 700px; margin: 0 auto;">
+    <div class="glass" style="padding: 2.5rem; border-radius: 20px;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+            <div style="background: linear-gradient(135deg, var(--primary), #9333EA); padding: 12px; border-radius: 12px;">
+                <i data-lucide="briefcase" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+                <h2 style="font-family: var(--font-heading);">Create Project</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Link a project to a client</p>
+            </div>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Project Name</label>
+                    <input type="text" name="name" class="form-control" required placeholder="e.g. Website Redesign">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Client</label>
+                    <select name="client" class="form-control" required>
+                        <option value="" disabled selected>Select client...</option>
+                        {% for client in form.client.field.queryset %}
+                        <option value="{{ client.pk }}">{{ client.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Budget ($)</label>
+                    <input type="number" name="budget" class="form-control" required step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status" class="form-control">
+                        <option value="active">Active</option>
+                        <option value="on_hold">On Hold</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" name="start_date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>End Date (Optional)</label>
+                    <input type="date" name="end_date" class="form-control">
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; color: var(--danger);">
+                {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+            </div>
+            {% endif %}
+
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn-premium" style="flex: 1; padding: 1rem;">Create Project</button>
+                <a href="{% url 'project_list' %}" style="flex: 1; text-align: center; padding: 1rem; border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-secondary); text-decoration: none;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelector('input[name="start_date"]').value = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

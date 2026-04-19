@@ -1,0 +1,45 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Trainers{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading);">Trainers Directory</h2>
+        <a href="{% url 'trainer_add' %}" class="btn-premium">+ Add Trainer</a>
+    </div>
+
+    <div class="glass" style="padding: 1.5rem;">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Specialty</th>
+                        <th>Expense Records</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trainer in trainers %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ trainer.name }}</td>
+                        <td style="color: var(--text-secondary);">{{ trainer.email }}</td>
+                        <td>{{ trainer.phone }}</td>
+                        <td>{{ trainer.specialty }}</td>
+                        <td>
+                            <span style="background: rgba(124, 58, 237, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
+                                {{ trainer.expenses.count }} items
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-secondary);">No trainers found. Add your first trainer!</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

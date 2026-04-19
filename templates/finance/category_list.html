@@ -1,0 +1,41 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Expense Categories{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading);">Expense Categories</h2>
+        <a href="{% url 'category_add' %}" class="btn-premium">+ Add Category</a>
+    </div>
+
+    <div class="glass" style="padding: 1.5rem;">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Expenses count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ category.name }}</td>
+                        <td style="color: var(--text-secondary);">{{ category.description|default:"—" }}</td>
+                        <td>
+                            <span style="background: rgba(124, 58, 237, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
+                                {{ category.expense_set.count }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="text-align: center; padding: 3rem; color: var(--text-secondary);">No categories found. Add your first category!</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

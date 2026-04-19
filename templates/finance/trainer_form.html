@@ -1,0 +1,55 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Add Trainer{% endblock %}
+
+{% block content %}
+<div class="animate-fade" style="max-width: 700px; margin: 0 auto;">
+    <div class="glass" style="padding: 2.5rem; border-radius: 20px;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+            <div style="background: linear-gradient(135deg, var(--primary), #9333EA); padding: 12px; border-radius: 12px;">
+                <i data-lucide="graduation-cap" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+                <h2 style="font-family: var(--font-heading);">Add Trainer</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Register a new trainer/instructor</p>
+            </div>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" class="form-control" required placeholder="Full Name">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required placeholder="email@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" name="phone" class="form-control" required placeholder="Phone number">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Specialty</label>
+                    <input type="text" name="specialty" class="form-control" placeholder="e.g. Python, Soft Skills, AWS">
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 1rem; margin-top: 1rem; color: var(--danger);">
+                {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+            </div>
+            {% endif %}
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn-premium" style="flex: 1; padding: 1rem;">Save Trainer</button>
+                <a href="{% url 'trainer_list' %}" style="flex: 1; text-align: center; padding: 1rem; border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-secondary); text-decoration: none;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

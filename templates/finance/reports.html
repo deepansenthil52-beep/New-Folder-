@@ -1,0 +1,106 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading);">Financial Analysis</h2>
+        <a href="{% url 'export_report' %}" class="btn-premium">
+            <i data-lucide="download" style="width: 18px; vertical-align: middle; margin-right: 8px;"></i>
+            Download Excel Report
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <!-- Category Expense Breakdown -->
+        <div class="glass" style="padding: 2rem;">
+            <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem;">Expense Breakdown by Category</h3>
+            <canvas id="categoryChart" style="max-height: 280px;"></canvas>
+        </div>
+
+        <!-- Summary Numbers -->
+        <div class="glass" style="padding: 2rem;">
+            <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem;">Financial Summary</h3>
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                {% for cat in category_expenses %}
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 600;">{{ cat.name }}</div>
+                    </div>
+                    <div style="font-size: 1.2rem; font-weight: 700; color: var(--danger);">
+                        ₹{{ cat.total|default:"0"|floatformat:2 }}
+                    </div>
+                </div>
+                <div style="height: 1px; background: var(--glass-border);"></div>
+                {% empty %}
+                <p style="color: var(--text-secondary); text-align: center;">No expense categories found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Expense Category Table -->
+    <div class="glass" style="padding: 2rem;">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem;">Category Report</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Total Spent</th>
+                        <th>% of Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% with total=0 %}
+                    {% for cat in category_expenses %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ cat.name }}</td>
+                        <td style="color: var(--danger); font-weight: 700;">₹{{ cat.total|default:"0"|floatformat:2 }}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div style="flex: 1; background: rgba(255,255,255,0.05); border-radius: 20px; height: 6px; overflow: hidden;">
+                                    <div style="height: 100%; background: linear-gradient(90deg, var(--primary), #9333EA); width: 50%;"></div>
+                                </div>
+                                <span style="color: var(--text-secondary); font-size: 0.85rem;">~50%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="text-align: center; padding: 2rem; color: var(--text-secondary);">No data yet.</td></tr>
+                    {% endfor %}
+                    {% endwith %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const catLabels = JSON.parse('{{ cat_labels_json|escapejs }}');
+    const catData = JSON.parse('{{ cat_values_json|escapejs }}');
+
+    const ctx2 = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: catLabels,
+            datasets: [{
+                data: catData,
+                backgroundColor: ['#7C3AED', '#10B981', '#F59E0B', '#EF4444', '#6366F1'],
+                borderColor: 'rgba(255, 255, 255, 0.05)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { labels: { color: '#94A3B8' } }
+            }
+        }
+    });
+</script>
+{% endblock %}

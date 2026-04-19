@@ -1,0 +1,78 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Expenses{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading);">All Expenditures</h2>
+        <a href="{% url 'expense_add' %}" class="btn-premium">+ Log Expense</a>
+    </div>
+
+    <div class="glass" style="padding: 1.5rem;">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Project / Trainer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td style="color: var(--text-secondary);">{{ expense.date|date:"M d, Y" }}</td>
+                        <td style="font-weight: 500;">
+                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                <span>{{ expense.title }}</span>
+                                {% if expense.invoice_file %}
+                                <a href="{{ expense.invoice_file.url }}" target="_blank" class="glass" style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; color: var(--primary); text-decoration: none; border: 1px solid rgba(124, 58, 237, 0.2); width: fit-content;">
+                                    <i data-lucide="paperclip" style="width: 12px; height: 12px;"></i> Invoice
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <span style="background: rgba(124, 58, 237, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;">
+                                {{ expense.category.name }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if expense.project %}
+                                <div style="font-size: 0.85rem;">Proj: {{ expense.project.name }}</div>
+                            {% endif %}
+                            {% if expense.trainer %}
+                                <div style="font-size: 0.85rem; color: var(--accent);">Trainer: {{ expense.trainer.name }}</div>
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--danger); font-weight: 700;">-₹{{ expense.amount }}</td>
+                        <td>
+                            <span class="badge {% if expense.status == 'approved' %}badge-success{% elif expense.status == 'denied' %}badge-danger{% else %}badge-pending{% endif %}">
+                                {{ expense.status|upper }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if user.is_admin or user.is_accountant %}
+                                {% if expense.status == 'pending' %}
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="{% url 'expense_approve' expense.pk 'approved' %}" title="Approve" style="color: var(--secondary);"><i data-lucide="check-circle" style="width: 18px;"></i></a>
+                                    <a href="{% url 'expense_approve' expense.pk 'denied' %}" title="Deny" style="color: var(--danger);"><i data-lucide="x-circle" style="width: 18px;"></i></a>
+                                </div>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" style="text-align: center; padding: 3rem;">No expenses found. Start by adding one.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

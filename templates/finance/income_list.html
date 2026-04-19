@@ -1,0 +1,53 @@
+{% extends 'finance/base.html' %}
+
+{% block page_title %}Income{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading);">Income Records</h2>
+        {% if user.is_admin %}
+        <a href="{% url 'income_add' %}" class="btn-premium">+ Record Income</a>
+        {% endif %}
+    </div>
+
+    <div class="glass" style="padding: 1.5rem;">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Project</th>
+                        {% if user.is_admin %}<th>Client</th>{% endif %}
+                        <th>Amount</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for income in incomes %}
+                    <tr>
+                        <td style="color: var(--text-secondary);">{{ income.date|date:"M d, Y" }}</td>
+                        <td style="font-weight: 500;">{{ income.project.name }}</td>
+                        {% if user.is_admin %}
+                        <td style="color: var(--text-secondary);">{{ income.project.client.name }}</td>
+                        {% endif %}
+                        <td style="color: var(--secondary); font-weight: 700;">+₹{{ income.amount }}</td>
+                        <td>
+                            {% if income.received_from_client %}
+                            <span style="background: rgba(16, 185, 129, 0.1); color: var(--secondary); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;">Client Payment</span>
+                            {% else %}
+                            <span style="background: rgba(245, 158, 11, 0.1); color: var(--accent); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;">Other</span>
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--text-secondary); font-size: 0.9rem;">{{ income.description|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="{% if user.is_admin %}6{% else %}5{% endif %}" style="text-align: center; padding: 3rem; color: var(--text-secondary);">No income records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
